@@ -12,7 +12,7 @@ import com.survey.surveysystem.web.dto.survey.request.SurveyCreateRequest;
 import com.survey.surveysystem.web.dto.survey.request.SurveyStatusChangeRequest;
 import com.survey.surveysystem.web.dto.survey.request.SurveyUpdateRequest;
 import com.survey.surveysystem.web.dto.survey.response.SurveyDetailResponse;
-import com.survey.surveysystem.web.dto.survey.response.SurveyResponse;
+import com.survey.surveysystem.web.dto.survey.response.SurveySummaryResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,19 +33,19 @@ public class SurveyController {
     private final QuestionOptionService optionService;
 
     @PostMapping
-    public ResponseEntity<SurveyResponse> createSurvey(@Valid @RequestBody SurveyCreateRequest request) {
+    public ResponseEntity<SurveySummaryResponse> createSurvey(@Valid @RequestBody SurveyCreateRequest request) {
         Survey survey = surveyService.createSurvey(
                 request.title(), request.description(), request.isAnonymous(),
                 request.startDate(), request.endDate(), request.creatorId()
         );
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(SurveyResponse.from(survey));
+        return ResponseEntity.status(HttpStatus.CREATED).body(SurveySummaryResponse.from(survey));
     }
 
     @GetMapping
-    public ResponseEntity<List<SurveyResponse>> getSurveys() {
-        List<SurveyResponse> list = surveyService.getSurveys().stream()
-                .map(SurveyResponse::from)
+    public ResponseEntity<List<SurveySummaryResponse>> getSurveys() {
+        List<SurveySummaryResponse> list = surveyService.getSurveys().stream()
+                .map(SurveySummaryResponse::from)
                 .toList();
 
         return ResponseEntity.ok(list);

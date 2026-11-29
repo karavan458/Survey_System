@@ -4,7 +4,7 @@ import com.survey.surveysystem.domain.entity.Survey;
 
 import java.time.LocalDate;
 
-public record SurveyResponse(
+public record SurveySummaryResponse(
         Long id,
         String title,
         String description,
@@ -15,8 +15,8 @@ public record SurveyResponse(
         Long creatorId,
         String creatorName
 ) {
-    public static SurveyResponse from(Survey survey) {
-        return new SurveyResponse(
+    public static SurveySummaryResponse from(Survey survey) {
+        return new SurveySummaryResponse(
                 survey.getId(),
                 survey.getTitle(),
                 survey.getDescription(),

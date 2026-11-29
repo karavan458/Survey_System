@@ -10,6 +10,7 @@ public interface QuestionOptionRepository extends JpaRepository<QuestionOption, 
 
     List<QuestionOption> findByQuestionIdOrderByOrderNum(Long questionId);
     List<QuestionOption> findByQuestionIdIn(List<Long> questionIds);
+    boolean existsByIdAndQuestionId(Long id, Long questionId);
 
     @Query("select max(o.orderNum) from QuestionOption o where o.question.id = :questionId")
     Integer findMaxOrderNumByQuestionId(Long questionId);
