@@ -3,6 +3,7 @@ package com.survey.surveysystem.service;
 import com.survey.surveysystem.domain.entity.*;
 import com.survey.surveysystem.domain.repository.question.QuestionOptionRepository;
 import com.survey.surveysystem.domain.repository.question.QuestionRepository;
+import com.survey.surveysystem.domain.repository.response.SurveyResponseRepository;
 import com.survey.surveysystem.domain.repository.survey.SurveyRepository;
 import com.survey.surveysystem.domain.repository.user.UserRepository;
 import com.survey.surveysystem.domain.service.SurveyService;
@@ -40,6 +41,9 @@ public class SurveyServiceTest {
 
     @Mock
     private QuestionOptionRepository optionRepository;
+
+    @Mock
+    private SurveyResponseRepository responseRepository;
 
     @InjectMocks
     private SurveyService surveyService;
@@ -196,6 +200,53 @@ public class SurveyServiceTest {
                 .isInstanceOf(CustomException.class)
                 .extracting("errorCode")
                 .isEqualTo(ErrorCode.INVALID_SURVEY_TRANSITION);
+    }
+
+    @Test
+    @DisplayName("응답이 존재하는 ACTIVE 설문은 DRAFT로 변경 불가")
+    void changeStatus_ACTIVE_to_DRAFT_withResponses_throws() {
+        // given
+        Survey survey = Survey.create("제목", "설명", false, LocalDate.now(), LocalDate.now().plusDays(7), creator());
+        survey.changeStatus(ACTIVE);
+        when(surveyRepository.findById(1L)).thenReturn(Optional.of(survey));
+        when(responseRepository.existsBySurveyId(1L)).thenReturn(true);
+
+        // when, then
+        assertThatThrownBy(() -> surveyService.changeStatus(1L, DRAFT))
+                .isInstanceOf(CustomException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.SURVEY_HAS_RESPONSE);
+    }
+
+    @Test
+    @DisplayName("응답이 없는 ACTIVE 설문은 DRAFT로 변환 가능")
+    void changeStatus_ACTIVE_to_DRAFT_withoutResponses_succeeds() {
+        // given
+        Survey survey = Survey.create("제목", "설명", false, LocalDate.now(), LocalDate.now().plusDays(7), creator());
+        survey.changeStatus(ACTIVE);
+        when(surveyRepository.findById(1L)).thenReturn(Optional.of(survey));
+        when(responseRepository.existsBySurveyId(1L)).thenReturn(false);
+
+        // when
+        surveyService.changeStatus(1L, DRAFT);
+
+        // then
+        assertThat(survey.getStatus()).isEqualTo(DRAFT);
+    }
+
+    @Test
+    @DisplayName("종료일이 지난 ACTIVE 설문을 CLOSED로 전환")
+    void closeExpiredSurveys_closesExpiredActiveSurveys() {
+        // given
+        Survey survey = Survey.create("제목", "설명", false, LocalDate.now().minusDays(10), LocalDate.now().minusDays(1), creator());
+        survey.changeStatus(ACTIVE);
+        when(surveyRepository.findByStatusAndEndDateBefore(ACTIVE, LocalDate.now())).thenReturn(List.of(survey));
+
+        // when
+        surveyService.closeExpiredSurveys();
+
+        // then
+        assertThat(survey.getStatus()).isEqualTo(CLOSED);
     }
 
     @Test

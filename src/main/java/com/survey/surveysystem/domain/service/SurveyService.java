@@ -6,6 +6,7 @@ import com.survey.surveysystem.domain.entity.Survey;
 import com.survey.surveysystem.domain.entity.User;
 import com.survey.surveysystem.domain.repository.question.QuestionOptionRepository;
 import com.survey.surveysystem.domain.repository.question.QuestionRepository;
+import com.survey.surveysystem.domain.repository.response.SurveyResponseRepository;
 import com.survey.surveysystem.domain.repository.survey.SurveyRepository;
 import com.survey.surveysystem.domain.repository.user.UserRepository;
 import com.survey.surveysystem.global.exception.CustomException;
@@ -26,6 +27,7 @@ public class SurveyService {
 
     private final SurveyRepository surveyRepository;
     private final UserRepository userRepository;
+    private final SurveyResponseRepository responseRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository optionRepository;
 
@@ -54,7 +56,17 @@ public class SurveyService {
         if(status == Survey.SurveyStatus.ACTIVE) {
             validateActivatable(id);
         }
+
+        if(survey.getStatus() == Survey.SurveyStatus.ACTIVE && status == Survey.SurveyStatus.DRAFT) {
+            validateNoResponse(id);
+        }
         survey.changeStatus(status);
+    }
+
+    @Transactional
+    public void closeExpiredSurveys() {
+        List<Survey> expired = surveyRepository.findByStatusAndEndDateBefore(Survey.SurveyStatus.ACTIVE, LocalDate.now());
+        expired.forEach(survey -> survey.changeStatus(Survey.SurveyStatus.CLOSED));
     }
 
     @Transactional
@@ -97,6 +109,12 @@ public class SurveyService {
 
         if(hasEmptyChoice) {
             throw new CustomException(ErrorCode.QUESTION_OPTION_REQUIRED);
+        }
+    }
+
+    private void validateNoResponse(Long surveyId) {
+        if(responseRepository.existsBySurveyId(surveyId)) {
+            throw new CustomException(ErrorCode.SURVEY_HAS_RESPONSE);
         }
     }
 }

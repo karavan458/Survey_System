@@ -23,6 +23,7 @@ public enum ErrorCode {
     NOT_SURVEY_TARGET(FORBIDDEN, "이 설문의 응답 대상이 아닙니다."),
     ALREADY_RESPONDED(CONFLICT, "이미 설문에 응답하셨습니다."),
     REQUIRED_QUESTION_NOT_ANSWERED(BAD_REQUEST, "필수 문항에 응답하지 않았습니다."),
+    SURVEY_HAS_RESPONSE(CONFLICT, "응답이 존재하는 설문을 DRAFT로 되돌릴 수 없습니다."),
     INVALID_ANSWER_OPTION(BAD_REQUEST, "선택한 옵션이 유효하지 않습니다."),
     ANSWER_TEXT_TOO_LONG(BAD_REQUEST, "답변은 500자를 초과할 수 없습니다."),
     INVALID_RATING_VALUE(BAD_REQUEST, "점수는 1 ~ 5 사이여야 합니다.");
