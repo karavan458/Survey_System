@@ -17,4 +17,6 @@ public interface UserRepository extends JpaRepository<User, Long>{
 
     @Query("select u from User u left join fetch u.department " + "where u.status = :status order by u.updatedAt asc")
     List<User> findAllByStatusWithDepartment(@Param("status") User.UserStatus status);
+
+    boolean existsByRole(User.Role role);
 }
