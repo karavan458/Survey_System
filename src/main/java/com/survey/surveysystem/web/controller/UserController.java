@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -39,6 +40,27 @@ public class UserController {
                 .toList();
 
         return ResponseEntity.ok(userList);
+    }
+
+    @GetMapping("/pending-approval")
+    public ResponseEntity<List<UserResponse>> getPendingApprovalUsers(@AuthenticationPrincipal Long adminId) {
+        List<UserResponse> users = userService.getPendingApprovalUsers(adminId).stream()
+                .map(UserResponse::from)
+                .toList();
+
+        return ResponseEntity.ok(users);
+    }
+
+    @PatchMapping("/{id}/approve")
+    public ResponseEntity<Void> approve(@AuthenticationPrincipal Long adminId, @PathVariable Long id) {
+        userService.approve(adminId, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/reject")
+    public ResponseEntity<Void> reject(@AuthenticationPrincipal Long adminId, @PathVariable Long id) {
+        userService.reject(adminId, id);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/role")

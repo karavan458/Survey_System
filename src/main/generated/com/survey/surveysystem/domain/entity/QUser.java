@@ -49,6 +49,8 @@ public class QUser extends EntityPathBase<User> {
 
     public final EnumPath<User.Role> role = createEnum("role", User.Role.class);
 
+    public final EnumPath<User.UserStatus> status = createEnum("status", User.UserStatus.class);
+
     //inherited
     public final DateTimePath<java.time.LocalDateTime> updatedAt = _super.updatedAt;
 

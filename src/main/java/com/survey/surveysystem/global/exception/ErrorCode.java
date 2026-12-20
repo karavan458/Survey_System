@@ -26,7 +26,13 @@ public enum ErrorCode {
     SURVEY_HAS_RESPONSE(CONFLICT, "응답이 존재하는 설문을 DRAFT로 되돌릴 수 없습니다."),
     INVALID_ANSWER_OPTION(BAD_REQUEST, "선택한 옵션이 유효하지 않습니다."),
     ANSWER_TEXT_TOO_LONG(BAD_REQUEST, "답변은 500자를 초과할 수 없습니다."),
-    INVALID_RATING_VALUE(BAD_REQUEST, "점수는 1 ~ 5 사이여야 합니다.");
+    INVALID_RATING_VALUE(BAD_REQUEST, "점수는 1 ~ 5 사이여야 합니다."),
+    INVALID_USER_STATUS_TRANSITION(BAD_REQUEST, "유효하지 않은 사용자 상태 변경입니다."),
+    INVALID_CREDENTIALS(UNAUTHORIZED, "이메일 또는 비밀번호가 올바르지 않습니다."),
+    EMAIL_NOT_VERIFIED(FORBIDDEN, "이메일 승인이 필요합니다."),
+    PENDING_EMAIL_EXISTS(CONFLICT, "이메일 인증 대기 중인 계정입니다. 인증코드를 재발송 해주세요"),
+    APPROVAL_PENDING(FORBIDDEN, "관리자 승인 대기 중입니다."),
+    ADMIN_ONLY(FORBIDDEN, "관리자만 수행 가능합니다.");
 
     private final HttpStatus httpStatus;
     private final String message;
